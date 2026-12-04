@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hermes-config
+  namespace: hermes
+data:
+  # Deep-merged into /opt/data/config.yaml on pod startup by the sync-config initContainer.
+  # Runtime-managed fields (e.g. platforms.discord.home_channel, onboarding) are preserved.
+  config.yaml: |
+    model:
+      default: "gemini-4-neon"
+      provider: "gemini"
+      base_url: "https://generativelanguage.googleapis.com/v1beta"
+
+    timezone: "Asia/Tokyo"
+
+    compression:
+      enabled: true
+      # Baseline prompt (system prompt + skills + MCP tool schemas) is ~20K-25K tokens.
+      # Cap compaction at 80K tokens (instead of Gemini's default 50% = 500K) and prune
+      # bulky old tool outputs deterministically (no LLM call) at 45K tokens.
+      threshold: 0.50
+      threshold_tokens: 80000
+      idle_compact_after_seconds: 0
+      proactive_prune_tokens: 45000
+      protect_last_n: 8
+
+    auxiliary:
+      compression:
+        provider: "gemini"
+        model: "gemini-4-hydrogen"
+        reasoning_effort: "low"
+
+    platforms:
+      discord:
+        enabled: true
+
+    mcp_servers:
+      atlassian:
+        url: https://mcp.atlassian.com/v1/mcp/authv2
+        auth: oauth
+        enabled: true
+        tools:
+          exclude:
+            # Compass (6)
+            - getCompassComponents
+            - getCompassComponent
+            - getCompassCustomFieldDefinitions
+            - createCompassCustomFieldDefinition
+            - createCompassComponent
+            - createCompassComponentRelationship
+            # Teamwork Graph (3)
+            - getTeamworkGraphContext
+            - getTeamworkGraphObject
+            - addTeamworkGraphContext
+            # Rovo generic search/fetch (2)
+            - search
+            - fetch
+      google-calendar:
+        url: http://google-calendar-mcp.hermes-mcp.svc.cluster.local:3000
+        enabled: true
+      switchbot:
+        url: http://switchbot-mcp.hermes-mcp.svc.cluster.local:8765/mcp
+        headers:
+          Authorization: Bearer ${MCP_SWITCHBOT_API_KEY}
+        enabled: true

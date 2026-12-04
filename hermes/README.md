@@ -4,11 +4,12 @@ Prerequisites:
 - [Kata Containers](../kata) installed on `nucboxg3-1` (`runtimeClassName: kata` or `kata-clh-runtime-rs`)
 - [Agent Sandbox](../agent-sandbox) CRD installed (`agents.x-k8s.io/v1beta1`)
 
-1. Create namespace, default ServiceAccount (`automountServiceAccountToken: false`), resource limits, network isolation, and persistent volume:
+1. Create namespace, default ServiceAccount (`automountServiceAccountToken: false`), resource limits, network isolation, config, and persistent volume:
    ```bash
    kubectl apply --server-side -f namespace.yaml
    kubectl apply -f resourcequota.yaml
    kubectl apply -f networkpolicy.yaml
+   kubectl apply -f configmap.yaml
    kubectl apply -f pvc.yaml
    ```
 
@@ -50,6 +51,7 @@ Prerequisites:
   - **Ingress**: Allows traffic only from `traefik` pods (`traefik` namespace).
   - **Egress**: Allows DNS (`169.254.25.10` NodeLocal DNSCache & CoreDNS) and public internet only; blocks home LAN (`192.168.0.0/16`), cluster Pod/Service CIDRs (`10.0.0.0/8`, `fc00::/7`), and link-local ranges.
 - `pvc.yaml`: `5Gi` Longhorn `ReadWriteOnce` PVC (`hermes-data`).
+- `configmap.yaml`: Declarative `config.yaml` overrides (`model`, `timezone`, `compression`, `platforms`, `mcp_servers`) deep-merged into `/opt/data/config.yaml` on pod startup by the `sync-config` initContainer.
 - `secret-example.yaml`: Template for `hermes-credentials` (`secret.yaml` is gitignored).
 - `sandbox.yaml`: Kata-backed `Sandbox` (`agents.x-k8s.io/v1beta1`, `kata-clh-runtime-rs`) running `nousresearch/hermes-agent:v0.23.4` (`gateway run`).
 - `httproute.yaml`: Gateway API `HTTPRoute` for `hermes.homelab.local` via `traefik-gateway`.

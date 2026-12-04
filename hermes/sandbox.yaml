@@ -14,6 +14,55 @@ spec:
       # Cloud Hypervisor (lighter memory footprint than QEMU; use "kata" for QEMU).
       runtimeClassName: kata-clh-runtime-rs
       automountServiceAccountToken: false
+      initContainers:
+        # Deep-merge declarative ConfigMap keys into /opt/data/config.yaml while
+        # keeping it writable and preserving runtime fields (e.g. discord home_channel).
+        - name: sync-config
+          image: nousresearch/hermes-agent:v0.23.4
+          command:
+            - /opt/hermes/.venv/bin/python
+            - -c
+            - |
+              import os
+              from pathlib import Path
+              from ruamel.yaml import YAML
+
+              yaml = YAML()
+              yaml.preserve_quotes = True
+              src = Path("/config/config.yaml")
+              dst = Path("/opt/data/config.yaml")
+
+              override = yaml.load(src.read_text()) or {}
+              base = yaml.load(dst.read_text()) if dst.exists() else {}
+              if not isinstance(base, dict):
+                  base = {}
+
+              def merge(a, b):
+                  for k, v in b.items():
+                      if isinstance(v, dict) and isinstance(a.get(k), dict):
+                          merge(a[k], v)
+                      else:
+                          a[k] = v
+
+              merge(base, override)
+              tmp = dst.with_suffix(".yaml.tmp")
+              with tmp.open("w") as f:
+                  yaml.dump(base, f)
+              os.replace(tmp, dst)
+              print("Synced /config/config.yaml -> /opt/data/config.yaml")
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          volumeMounts:
+            - name: hermes-config
+              mountPath: /config
+              readOnly: true
+            - name: hermes-data
+              mountPath: /opt/data
       containers:
         - name: hermes
           image: nousresearch/hermes-agent:v0.23.4
@@ -24,6 +73,8 @@ spec:
             - name: api
               containerPort: 8642
           env:
+            - name: TZ
+              value: Asia/Tokyo
             - name: HERMES_UID
               value: "10000"
             - name: HERMES_GID
@@ -46,6 +97,9 @@ spec:
             - name: hermes-data
               mountPath: /opt/data
       volumes:
+        - name: hermes-config
+          configMap:
+            name: hermes-config
         - name: hermes-data
           persistentVolumeClaim:
             claimName: hermes-data
