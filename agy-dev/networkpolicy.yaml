@@ -31,6 +31,15 @@ spec:
               protocol: UDP
             - port: "53"
               protocol: TCP
+    # Allow fetching short-lived GitHub App tokens from gh-token-broker only.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: gh-token-broker
+            app: gh-token-broker
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     # Allow outbound internet access only; block cluster CIDRs, home LAN,
     # link-local, and Kubernetes API server.
     - toCIDRSet:
