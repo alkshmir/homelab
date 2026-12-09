@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+set -euo pipefail
+curl -fsS -X POST http://gh-token-broker.gh-token-broker.svc.cluster.local:8080/token | jq -r '.token'

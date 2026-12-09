@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [ -z "${GH_TOKEN:-}" ] && [ -z "${GITHUB_TOKEN:-}" ]; then
+  if token="$(/home/dev/.local/bin/gh-broker-token 2>/dev/null)" && [ -n "$token" ]; then
+    export GH_TOKEN="$token"
+  fi
+fi
+exec /usr/bin/gh "$@"

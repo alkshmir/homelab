@@ -8,16 +8,15 @@ Isolated mobile-accessible Antigravity CLI (`agy`) development environment runni
 - **No Kubernetes API Access**: `automountServiceAccountToken: false` and all cluster/LAN traffic blocked by Cilium. Deployments are intended to go through Git PRs / GitOps instead of `kubectl` from inside the sandbox.
 - **Network Policy** ([networkpolicy.yaml](./networkpolicy.yaml)):
   - **Ingress**: Deny all (`ingress: []`). Accessed via outbound HTTPS reverse tunnel (`agy --remote-control`).
-  - **Egress**: DNS (`169.254.25.10:53` and `kube-system/kube-dns:53`) and public internet (`0.0.0.0/0` excluding RFC1918 & link-local CIDRs) only.
+  - **Egress**: DNS (`169.254.25.10:53` and `kube-system/kube-dns:53`), `gh-token-broker:8080` (for short-lived GitHub App tokens), and public internet (`0.0.0.0/0` excluding RFC1918 & link-local CIDRs) only.
+- **GitHub Authentication**: Private key is isolated in [./token-broker](./token-broker). `git` (`git-credential-gh-broker`) and `gh` (wrapper in `~/.local/bin/gh`) transparently fetch 1-hour installation tokens without storing long-lived credentials in the sandbox.
 - **Persistence**: `15Gi` Longhorn PVC mounted at `/home/dev` storing `agy`, `~/.gemini` credentials/conversations, `mise` (Go, Python), `rustup`/`cargo`, and repositories.
 
 ## Deployment
 
-1. Apply namespace, network policy, and sandbox:
+1. Apply namespace, network policy, bootstrap ConfigMap, and sandbox via Kustomize:
    ```bash
-   kubectl apply -f namespace.yaml
-   kubectl apply -f networkpolicy.yaml
-   kubectl apply -f sandbox.yaml
+   kubectl apply -k .
    ```
 
 2. Wait for bootstrap (OS packages, `agy`, `mise`, Go, Python, and Rust toolchain) to finish:
