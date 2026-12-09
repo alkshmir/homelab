@@ -11,7 +11,7 @@ Ref: [Kata Containers `kata-deploy` Helm chart](https://github.com/kata-containe
      --timeout 10m
    ```
 
-   > Note: `kata-deploy` runs in `job` mode by default (no always-on DaemonSet) and restarts `containerd` on the target node (`nucboxg3-1`) during installation, which briefly interrupts pods on that node.
+   > Note: `kata-deploy` runs in `job` mode by default (no always-on DaemonSet) and restarts `containerd` on the target `amd64` nodes (`nucboxg3-1`, `ak1plus-1`) during installation, which briefly interrupts pods on those nodes.
 
 1. Verify `RuntimeClass` and node label:
    ```bash
@@ -29,7 +29,7 @@ Ref: [Kata Containers `kata-deploy` Helm chart](https://github.com/kata-containe
 
 ## `values.yaml` customizations
 
-- `nodeSelector`: Restrict installation to `kubernetes.io/arch: amd64` (`nucboxg3-1`), leaving Raspberry Pi (`arm64`) nodes untouched.
+- `nodeSelector`: Restrict installation to `kubernetes.io/arch: amd64` (`nucboxg3-1`, `ak1plus-1`), leaving Raspberry Pi (`arm64`) nodes untouched.
 - `shims`: Set `disableAll: true` and enable only `qemu-runtime-rs` (Kata 4.x default, broad compatibility) and `clh-runtime-rs` (Cloud Hypervisor, lighter memory footprint).
 - `runtimeClasses.createDefault`: Enabled so pods can use `runtimeClassName: kata` (maps to `qemu-runtime-rs`), in addition to `kata-qemu-runtime-rs` and `kata-clh-runtime-rs`.
 

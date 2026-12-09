@@ -1,4 +1,4 @@
-# Install Kata Containers only on amd64 nodes (nucboxg3-1) to avoid
+# Install Kata Containers only on amd64 nodes (nucboxg3-1, ak1plus-1) to avoid
 # arm64/Raspberry Pi kernel & KVM compatibility issues.
 nodeSelector:
   kubernetes.io/arch: amd64
