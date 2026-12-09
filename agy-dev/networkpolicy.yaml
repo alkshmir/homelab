@@ -1,0 +1,42 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agy-dev-policy
+  namespace: agy-dev
+spec:
+  endpointSelector:
+    matchLabels:
+      app: agy-dev
+  # Deny all ingress traffic (accessed outbound via agy --remote-control).
+  ingress: []
+  egress:
+    # Allow DNS resolution via NodeLocal DNSCache (hostNetwork on local node)
+    # and CoreDNS. In Cilium, local node IPs (169.254.25.10) belong to the
+    # "host" entity rather than CIDR/world rules.
+    - toEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # Allow outbound internet access only; block cluster CIDRs, home LAN,
+    # link-local, and Kubernetes API server.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 169.254.0.0/16
