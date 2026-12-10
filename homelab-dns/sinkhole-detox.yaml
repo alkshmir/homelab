@@ -29,7 +29,7 @@ spec:
     spec:
       containers:
         - name: detox
-          image: ghcr.io/alkshmir/sinkhole-detox:0.0.1
+          image: ghcr.io/alkshmir/sinkhole-detox:v0.0.3
           ports:
             - containerPort: 8080
               name: http
