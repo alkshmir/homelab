@@ -138,3 +138,12 @@ nucboxg3-1     Ready    <none>          479d   v1.36.4   192.168.1.99    <none> 
 - **Longhorn**: All 7 volumes `attached / healthy`; `ak1plus-1` default disk `Ready / Schedulable`.
 - **Kata Containers**: Both `ak1plus-1` and `nucboxg3-1` labeled `katacontainers.io/kata-runtime=true`; smoke test passed.
 - **Cluster-wide pods**: 0 pods in non-`Running` / non-`Succeeded` state.
+
+---
+
+## 6. Post-Setup Note: `wg-easy` Kernel Modules (2026-12-22)
+
+After a power outage reboot, `wg-easy` was rescheduled onto `ak1plus-1` and entered `CrashLoopBackOff` during `wg-quick up wg0` (`modprobe: FATAL: Module ip6_tables not found` / `ip6tables (legacy): can't initialize ip6tables table 'nat'`).
+
+- **Cause**: Both `ak1plus-1` and `nucboxg3-1` have the `ip_tables`/`ip6_tables` modules installed on the host, but because `kube-proxy` runs in `nftables` mode they are not loaded automatically on boot, and the `wg-easy` pod does not mount `/lib/modules`.
+- **Fix**: Persisted and loaded `ip_tables`, `iptable_filter`, `iptable_nat`, `ip6_tables`, `ip6table_filter`, and `ip6table_nat` via `/etc/modules-load.d/wg-easy.conf` on both `ak1plus-1` and `nucboxg3-1`. See [wireguard/kube/README.md](../wireguard/kube/README.md) for the exact commands when adding future `amd64` nodes.

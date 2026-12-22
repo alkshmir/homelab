@@ -37,7 +37,8 @@ spec:
         app.kubernetes.io/name: wg-easy
     spec:
       # Raspberry Pi 5 (arm64, kernel 6.12+rpt-rpi-2712) lacks the legacy ip6_tables kernel module
-      # required by wg-quick's ip6tables-legacy rules; schedule on amd64 node (nucboxg3-1) instead.
+      # required by wg-quick's ip6tables-legacy rules; schedule on amd64 nodes (nucboxg3-1, ak1plus-1) instead.
+      # Host nodes must preload ip_tables/ip6_tables modules via /etc/modules-load.d/wg-easy.conf (see README.md).
       nodeSelector:
         kubernetes.io/arch: amd64
       containers:
