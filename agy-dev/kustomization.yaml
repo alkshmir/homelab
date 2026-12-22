@@ -11,6 +11,7 @@ configMapGenerator:
   - name: agy-dev-bootstrap
     files:
       - bootstrap.sh
+      - settings.json
       - scripts/gh-broker-token
       - scripts/git-credential-gh-broker
       - scripts/gh

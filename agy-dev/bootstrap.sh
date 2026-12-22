@@ -82,6 +82,17 @@ install -m 0755 -o 1000 -g 1000 /opt/agy-dev/gh /home/dev/.local/bin/gh
 chown -R 1000:1000 /home/dev/.bashrc /home/dev/.profile /home/dev/work /home/dev/.local
 chown 1000:1000 /home/dev
 
+mkdir -p /home/dev/.gemini/antigravity-cli
+if [ -s /home/dev/.gemini/antigravity-cli/settings.json ]; then
+  jq -s '.[0] * .[1]' /home/dev/.gemini/antigravity-cli/settings.json /opt/agy-dev/settings.json \
+    > /home/dev/.gemini/antigravity-cli/settings.json.tmp
+  mv /home/dev/.gemini/antigravity-cli/settings.json.tmp /home/dev/.gemini/antigravity-cli/settings.json
+else
+  cp /opt/agy-dev/settings.json /home/dev/.gemini/antigravity-cli/settings.json
+fi
+chown 1000:1000 /home/dev/.gemini /home/dev/.gemini/antigravity-cli /home/dev/.gemini/antigravity-cli/settings.json
+chmod 0600 /home/dev/.gemini/antigravity-cli/settings.json
+
 runuser -u dev -- git config --global credential.https://github.com.helper /home/dev/.local/bin/git-credential-gh-broker
 
 if ! runuser -u dev -- git config --global user.name >/dev/null 2>&1 || \
