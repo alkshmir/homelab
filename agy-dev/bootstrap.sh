@@ -130,4 +130,17 @@ runuser -u dev -- bash -lc '
 
 touch /tmp/agy-dev-ready
 echo "[agy-dev] Bootstrap complete. Ready for connections."
+
+if [ -s /home/dev/.gemini/antigravity-cli/antigravity-oauth-token ]; then
+  echo "[agy-dev] Found existing OAuth token; starting agy --remote-control in tmux session 'agy'..."
+  runuser -u dev -- bash -lc '
+    cd /home/dev
+    if ! tmux has-session -t agy 2>/dev/null; then
+      tmux new-session -d -s agy -c /home/dev "bash -lc \"agy --remote-control; exec bash\""
+    fi
+  '
+else
+  echo "[agy-dev] No OAuth token found; skipping agy --remote-control auto-start (complete first-time sign-in)."
+fi
+
 exec runuser -u dev -- sleep infinity
